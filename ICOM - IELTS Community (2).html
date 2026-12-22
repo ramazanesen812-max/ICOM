@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICOM — IELTS Community</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            indigo: '#4f46e5',
+                            indigoHover: '#4338ca',
+                            emerald: '#10b981',
+                            slate: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom Scrollbar for smooth forum feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle card entrance animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="window.app.resetFilters()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-200">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="leading-tight">
+                    <div class="font-extrabold text-xl tracking-tight text-slate-900 flex items-center gap-1">
+                        ICOM
+                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Beta</span>
+                    </div>
+                    <div class="text-[11px] font-medium text-slate-500 -mt-0.5">IELTS Community</div>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xl relative hidden md:block">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search IELTS tips, writing structures, speaking topics..."
+                    class="w-full pl-10 pr-4 py-2 bg-slate-100 hover:bg-slate-200/60 focus:bg-white border border-transparent focus:border-indigo-400 rounded-full text-sm transition-all outline-none"
+                    oninput="window.app.handleSearch(this.value)"
+                />
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button
+                    onclick="window.app.openNewPostModal()"
+                    class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 transition-all active:scale-95"
+                >
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">New Post</span>
+                </button>
+
+                <!-- Auth Area (Dynamic) -->
+                <div id="authArea" class="flex items-center gap-2">
+                    <button
+                        onclick="window.app.openAuthModal('login')"
+                        class="px-3.5 py-2 rounded-full border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-all"
+                    >
+                        Log In
+                    </button>
+                    <button
+                        onclick="window.app.openAuthModal('signup')"
+                        class="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-all"
+                    >
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search -->
+        <div class="px-4 pb-3 md:hidden">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="mobileSearchInput"
+                    type="text"
+                    placeholder="Search posts..."
+                    class="w-full pl-10 pr-4 py-2 bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-400 rounded-full text-sm transition-all outline-none"
+                    oninput="window.app.handleSearch(this.value)"
+                />
+            </div>
+        </div>
+    </header>
+
+    <!-- Email Verification Banner (Shown if logged-in user hasn't verified email yet) -->
+    <div id="verifyBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <div class="rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border shadow-sm bg-indigo-50 border-indigo-200 text-indigo-900">
+            <div class="flex items-start gap-3">
+                <i data-lucide="mail-warning" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs leading-relaxed">
+                    <div class="font-extrabold text-sm">Подтвердите ваш email / Verify your email address</div>
+                    <p class="mt-0.5">We sent a verification link to <strong id="verifyEmailText"></strong>. Check your <strong>Spam / Promotions</strong> folder if you don't see it.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    onclick="window.app.resendVerification()"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap"
+                >
+                    Resend verification email
+                </button>
+                <button
+                    onclick="window.app.refreshEmailStatus()"
+                    class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition-all whitespace-nowrap"
+                >
+                    I've verified
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Ban / Strike Status Banner (Shown dynamically if user has strikes or is muted) -->
+    <div id="banBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <div id="banBannerContent" class="rounded-2xl p-4 flex items-start gap-3 border shadow-sm"></div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+        <!-- Category Filter Pills & Sort Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-sm shrink-0 self-start sm:self-auto">
+                <button
+                    id="sortHotBtn"
+                    onclick="window.app.setSort('hot')"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-50 text-indigo-700"
+                >
+                    <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                    Hot / Top
+                </button>
+                <button
+                    id="sortNewBtn"
+                    onclick="window.app.setSort('new')"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:bg-slate-50"
+                >
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    New
+                </button>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left / Main Feed Column -->
+            <section class="lg:col-span-8 space-y-4">
+                <!-- Loading State -->
+                <div id="feedLoading" class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                    <div class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
+                    <p class="text-sm font-medium text-slate-500">Loading IELTS discussions...</p>
+                </div>
+
+                <!-- Posts List -->
+                <div id="postsFeed" class="space-y-4 hidden"></div>
+
+                <!-- Empty State -->
+                <div id="feedEmpty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-12 text-center shadow-sm">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                        <i data-lucide="message-square-plus" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Пока здесь нет постов / No posts yet</h3>
+                    <p class="text-sm text-slate-500 mt-1.5 mb-6 max-w-md mx-auto leading-relaxed">
+                        Be the first to share your IELTS experience, ask a question, or start a discussion in this category!
+                    </p>
+                    <button
+                        onclick="window.app.openNewPostModal()"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-200 transition-all active:scale-95"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Create Post
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Sidebar -->
+            <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+                <!-- Community About & Stats Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="h-16 bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-500 relative">
+                        <div class="absolute -bottom-5 left-5 w-11 h-11 rounded-xl bg-white p-1 shadow-md">
+                            <div class="w-full h-full rounded-lg bg-slate-900 flex items-center justify-center">
+                                <i data-lucide="book-open" class="w-5 h-5 text-emerald-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-7 px-5 pb-5">
+                        <h2 class="text-lg font-extrabold text-slate-900">About ICOM</h2>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            A supportive, respectful IELTS learning community. Share exam experiences, practice Speaking & Writing, ask questions, and help each other reach Band 7.5+!
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 text-center">
+                            <div>
+                                <div id="statPosts" class="text-lg font-extrabold text-slate-900">0</div>
+                                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Posts</div>
+                            </div>
+                            <div>
+                                <div id="statComments" class="text-lg font-extrabold text-indigo-600">0</div>
+                                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Replies</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-extrabold text-emerald-600">7.5+</div>
+                                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Avg Goal</div>
+                            </div>
+                        </div>
+                        <button
+                            onclick="window.app.openNewPostModal()"
+                            class="w-full mt-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all"
+                        >
+                            + Share Your IELTS Tip
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Automated Moderation & Community Rules Card -->
+                <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm p-5">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Community Rules & Auto-Moderation</h3>
+                            <p class="text-[11px] text-rose-600 font-semibold">Strict 3-Strike Protection Active</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+                            <span><strong>Respectful learning only:</strong> Profanity, slurs, insults (EN & RU), and toxic language are <strong>automatically blocked</strong>.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="ban" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+                            <span><strong>3-Strike System:</strong> Violating content earns a strike. Reaching <strong>3 strikes</strong> temporarily mutes your account from posting.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="link-2-off" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                            <span><strong>No Spam or Scams:</strong> Suspicious links, phishing, and fake certificate ads are rejected instantly.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+                            <span><strong>Constructive feedback:</strong> When reviewing essays or speaking, be kind and specific.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Helpful IELTS Resources Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4 text-indigo-600"></i>
+                        Quick Band Descriptors
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                            <span class="font-semibold text-slate-700">Listening & Reading</span>
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">35/40 ≈ Band 8.0</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                            <span class="font-semibold text-slate-700">Writing Task 2</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">250+ Words</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                            <span class="font-semibold text-slate-700">Speaking Part 2</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">1 min prep · 2 min talk</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>
+                ICOM — IELTS Community Project
+            </div>
+            <div>Built for collaborative English learning · Protected by Automated Content Moderation</div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Auth Modal (Login / Sign Up) -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-fade-in-up">
+            <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                    <h2 id="authModalTitle" class="text-lg font-extrabold text-slate-900">Log in to ICOM</h2>
+                </div>
+                <button onclick="window.app.closeModal('authModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="authForm" onsubmit="window.app.handleAuthSubmit(event)" class="p-6 space-y-4">
+                <div id="authError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2"></div>
+
+                <div id="authDisplayNameWrap" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username (Display Name)</label>
+                    <input
+                        id="authDisplayName"
+                        type="text"
+                        placeholder="e.g., AlexIELTS_8"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+                    <input
+                        id="authEmail"
+                        type="email"
+                        required
+                        placeholder="you@example.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                    <input
+                        id="authPassword"
+                        type="password"
+                        required
+                        minlength="6"
+                        placeholder="Minimum 6 characters"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all"
+                    />
+                </div>
+
+                <button
+                    id="authSubmitBtn"
+                    type="submit"
+                    class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-all"
+                >
+                    Log In
+                </button>
+
+                <div class="text-center text-xs text-slate-600 pt-2">
+                    <span id="authSwitchText">New to ICOM?</span>
+                    <button
+                        type="button"
+                        id="authSwitchBtn"
+                        onclick="window.app.toggleAuthMode()"
+                        class="font-bold text-indigo-600 hover:underline ml-1"
+                    >
+                        Create an account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create New Post Modal -->
+    <div id="newPostModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden animate-fade-in-up max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="pen-square" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Create a New Post</h2>
+                </div>
+                <button onclick="window.app.closeModal('newPostModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="newPostForm" onsubmit="window.app.handleCreatePost(event)" class="p-6 space-y-4 overflow-y-auto">
+                <!-- Moderation Warning Banner inside Modal -->
+                <div id="postModWarning" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-start gap-2.5"></div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
+                    <select
+                        id="postCategory"
+                        required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all"
+                    >
+                        <option value="Listening">Listening</option>
+                        <option value="Reading">Reading</option>
+                        <option value="Writing">Writing</option>
+                        <option value="Speaking">Speaking</option>
+                        <option value="Exam Tips">Exam Tips</option>
+                        <option value="Motivation">Motivation</option>
+                        <option value="Resources">Resources</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Title</label>
+                    <input
+                        id="postTitle"
+                        type="text"
+                        required
+                        maxlength="140"
+                        placeholder="e.g., How I improved my Writing Task 2 from 6.0 to 7.5"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Content</label>
+                    <textarea
+                        id="postBody"
+                        required
+                        rows="6"
+                        placeholder="Share your experience, ask a question, or paste your practice essay for feedback..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all resize-y"
+                    ></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        Protected by automated EN/RU profanity & spam moderation.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button
+                        type="button"
+                        onclick="window.app.closeModal('newPostModal')"
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        id="submitPostBtn"
+                        type="submit"
+                        class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-all"
+                    >
+                        Publish Post
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Post Detail & Comments Modal -->
+    <div id="postDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-fade-in-up">
+            <!-- Header -->
+            <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0 bg-slate-50/70">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <span id="detailCategoryBadge" class="px-2.5 py-1 rounded-full"></span>
+                    <span>Discussion Thread</span>
+                </div>
+                <button onclick="window.app.closeModal('postDetailModal')" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6">
+                <div id="detailPostContent"></div>
+
+                <!-- Comments Section -->
+                <div class="border-t border-slate-200 pt-6">
+                    <h3 id="detailCommentsHeader" class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-indigo-600"></i>
+                        Comments (0)
+                    </h3>
+
+                    <!-- Add Comment Form -->
+                    <form id="commentForm" onsubmit="window.app.handleAddComment(event)" class="mb-6 space-y-2.5">
+                        <div id="commentModWarning" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-start gap-2"></div>
+                        <textarea
+                            id="commentInput"
+                            rows="3"
+                            placeholder="Write a helpful reply..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-sm outline-none transition-all resize-y"
+                        ></textarea>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400">Keep replies respectful & constructive.</span>
+                            <button
+                                id="submitCommentBtn"
+                                type="submit"
+                                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all"
+                            >
+                                Post Reply
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Comments List -->
+                    <div id="detailCommentsList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendEmailVerification,
+            signOut,
+            updateProfile,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            setDoc,
+            getDoc,
+            updateDoc,
+            onSnapshot,
+            arrayUnion,
+            arrayRemove,
+            increment
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Your Firebase configuration (icom-897eb)
+        const firebaseConfig = {
+            apiKey: "AIzaSyD0C_l7pN-5dhKTaUkF9-WgYacU4EiSRhM",
+            authDomain: "icom-897eb.firebaseapp.com",
+            projectId: "icom-897eb",
+            storageBucket: "icom-897eb.firebasestorage.app",
+            messagingSenderId: "219199236193",
+            appId: "1:219199236193:web:039bb7f524d3f7cbfd2220",
+            measurementId: "G-Q7906Z75FV"
+        };
+
+        const appId = 'icom-897eb';
+        const firebaseApp = initializeApp(firebaseConfig);
+        const auth = getAuth(firebaseApp);
+        const db = getFirestore(firebaseApp);
+        const useFirebase = true;
+
+        // Strict Automated Content Moderation (English & Russian profanity, slurs, insults, spam)
+        const BANNED_PATTERNS = [
+            // English profanity & slurs
+            /\b(f+u+c+k+|s+h+i+t+|b+i+t+c+h+|a+s+s+h+o+l+e+|b+a+s+t+a+r+d+|d+i+c+k+|p+u+s+s+y+|c+u+n+t+|w+h+o+r+e+|s+l+u+t+|m+o+t+h+e+r+f+u+c+k+e*r*|n+i+g+g+a+|n+i+g+g+e+r+|f+a+g+g*o*t*|r+e+t+a+r+d+)\b/i,
+            // English toxic / abusive phrases
+            /\b(kill yourself|kys|idiot|stupid loser|shut up you|you are dumb|scam site|buy fake ielts|hacked exam)\b/i,
+            // Russian profanity (Cyrillic & translit)
+            /(^|[^а-яёa-z])(бля(ть|т|дь|)|сук(а|и|у|)|ху(й|я|е|и|ю)|пизд(а|ец|у|ы|)|еб(ать|у|ал|ан|лан|ну|)|ёб|муд(ак|ил)|пидор|пидар|гандон|шлюх(а|и)|твар(ь|)|дебил|даун|мраз(ь|)|ублюд|залуп|хер)([^а-яёa-z]|$)/i,
+            /(^|[^a-z])(blyat|blyad|suka|cyka|nahui|nahuy|pizdec|pizda|ebat|eblan|pidor|gandon|debil|mudak)([^a-z]|$)/i,
+            // Spam & suspicious links
+            /\b(bit\.ly|tinyurl\.com|t\.me\/spam|free-money|crypto-giveaway|buy-ielts-certificate)\b/i
+        ];
+
+        const CATEGORIES = ['All', 'Listening', 'Reading', 'Writing', 'Speaking', 'Exam Tips', 'Motivation', 'Resources'];
+
+        const CATEGORY_STYLES = {
+            'Listening': 'bg-blue-100 text-blue-700',
+            'Reading': 'bg-emerald-100 text-emerald-700',
+            'Writing': 'bg-purple-100 text-purple-700',
+            'Speaking': 'bg-amber-100 text-amber-700',
+            'Exam Tips': 'bg-indigo-100 text-indigo-700',
+            'Motivation': 'bg-pink-100 text-pink-700',
+            'Resources': 'bg-slate-200 text-slate-700'
+        };
+
+        // App State
+        const state = {
+            currentUser: null,        // Logged-in (non-anonymous) user
+            userModeration: { strikes: 0, mutedUntil: 0 },
+            authMode: 'login',        // 'login' | 'signup'
+            activeCategory: 'All',
+            searchQuery: '',
+            sortBy: 'hot',            // 'hot' | 'new'
+            posts: [],
+            activePostId: null,
+            activeComments: [],
+            commentsUnsub: null
+        };
+
+        // --- Helper Functions ---
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatTimeAgo(timestamp) {
+            const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+            if (diffSec < 60) return 'just now';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr}h ago`;
+            const diffDay = Math.floor(diffHr / 24);
+            return `${diffDay}d ago`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-rose-600 text-white border-rose-700',
+                warning: 'bg-amber-500 text-white border-amber-600',
+                info: 'bg-slate-900 text-white border-slate-800'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs font-semibold shadow-lg border flex items-center gap-2.5 animate-fade-in-up ${colors[type] || colors.info}`;
+            el.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 3800);
+        }
+
+        function checkModeration(text) {
+            const normalized = text.toLowerCase();
+            for (const pattern of BANNED_PATTERNS) {
+                if (pattern.test(normalized)) {
+                    return { allowed: false, reason: 'Inappropriate language, profanity, insult, or restricted spam link detected.' };
+                }
+            }
+            return { allowed: true };
+        }
+
+        function isUserMuted() {
+            return state.userModeration.mutedUntil && state.userModeration.mutedUntil > Date.now();
+        }
+
+        async function recordStrike() {
+            if (!state.currentUser) return;
+            state.userModeration.strikes = (state.userModeration.strikes || 0) + 1;
+            if (state.userModeration.strikes >= 3) {
+                // Mute for 10 minutes
+                state.userModeration.mutedUntil = Date.now() + 10 * 60 * 1000;
+            }
+            if (useFirebase && auth.currentUser) {
+                try {
+                    const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', auth.currentUser.uid);
+                    await setDoc(userRef, {
+                        displayName: state.currentUser.displayName || '',
+                        email: state.currentUser.email || '',
+                        strikes: state.userModeration.strikes,
+                        muteUntil: state.userModeration.mutedUntil || 0
+                    }, { merge: true });
+                } catch (err) {
+                    console.error('Failed to save moderation status:', err);
+                }
+            }
+            renderBanBanner();
+        }
+
+        async function loadUserModeration(uid) {
+            if (!useFirebase || !uid) {
+                state.userModeration = { strikes: 0, mutedUntil: 0 };
+                renderBanBanner();
+                return;
+            }
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', uid);
+                const snap = await getDoc(userRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    state.userModeration = {
+                        strikes: data.strikes || 0,
+                        mutedUntil: data.muteUntil || 0
+                    };
+                } else {
+                    state.userModeration = { strikes: 0, mutedUntil: 0 };
+                }
+            } catch (err) {
+                state.userModeration = { strikes: 0, mutedUntil: 0 };
+            }
+            renderBanBanner();
+        }
+
+        function renderVerifyBanner() {
+            const banner = document.getElementById('verifyBanner');
+            const emailText = document.getElementById('verifyEmailText');
+            if (state.currentUser && auth.currentUser && !auth.currentUser.emailVerified) {
+                emailText.textContent = state.currentUser.email;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function renderBanBanner() {
+            const banner = document.getElementById('banBanner');
+            const content = document.getElementById('banBannerContent');
+            if (!state.currentUser || (!state.userModeration.strikes && !isUserMuted())) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            banner.classList.remove('hidden');
+            if (isUserMuted()) {
+                const minsLeft = Math.max(1, Math.ceil((state.userModeration.mutedUntil - Date.now()) / 60000));
+                content.className = 'rounded-2xl p-4 flex items-start gap-3 border shadow-sm bg-rose-50 border-rose-300 text-rose-900';
+                content.innerHTML = `
+                    <i data-lucide="ban" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                    <div class="text-xs leading-relaxed">
+                        <div class="font-extrabold text-sm">Account Temporarily Muted (${state.userModeration.strikes}/3 Strikes)</div>
+                        <p class="mt-0.5">You have repeatedly violated ICOM community guidelines by submitting prohibited words or spam. You cannot create posts or comments for <strong>${minsLeft} more minute(s)</strong>.</p>
+                    </div>
+                `;
+            } else {
+                content.className = 'rounded-2xl p-4 flex items-start gap-3 border shadow-sm bg-amber-50 border-amber-300 text-amber-900';
+                content.innerHTML = `
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div class="text-xs leading-relaxed">
+                        <div class="font-extrabold text-sm">Community Guidelines Warning — Strike ${state.userModeration.strikes} of 3</div>
+                        <p class="mt-0.5">Please keep ICOM respectful and free of profanity or insults. Reaching <strong>3 strikes</strong> will temporarily mute your account from posting and commenting.</p>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // --- Rendering Functions ---
+        function renderAuthArea() {
+            const area = document.getElementById('authArea');
+            if (state.currentUser) {
+                const displayName = state.currentUser.displayName || state.currentUser.email.split('@')[0];
+                const initial = displayName.charAt(0).toUpperCase();
+                area.innerHTML = `
+                    <div class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-full bg-slate-100 border border-slate-200">
+                        <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                            ${escapeHtml(initial)}
+                        </div>
+                        <div class="hidden sm:block leading-tight pr-1">
+                            <div class="text-xs font-bold text-slate-900 max-w-[110px] truncate">${escapeHtml(displayName)}</div>
+                            <div class="text-[10px] text-slate-500 max-w-[110px] truncate">${escapeHtml(state.currentUser.email)}</div>
+                        </div>
+                        <button
+                            onclick="window.app.handleLogout()"
+                            title="Log Out"
+                            class="p-1.5 rounded-full hover:bg-white text-slate-500 hover:text-rose-600 transition-all"
+                        >
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                area.innerHTML = `
+                    <button
+                        onclick="window.app.openAuthModal('login')"
+                        class="px-3.5 py-2 rounded-full border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-all"
+                    >
+                        Log In
+                    </button>
+                    <button
+                        onclick="window.app.openAuthModal('signup')"
+                        class="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-all"
+                    >
+                        Sign Up
+                    </button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function renderCategoryPills() {
+            const wrap = document.getElementById('categoryPills');
+            wrap.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat;
+                return `
+                    <button
+                        onclick="window.app.setCategory('${cat}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+                            isActive
+                                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+                        }"
+                    >
+                        ${escapeHtml(cat)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getFilteredPosts() {
+            let list = [...state.posts];
+
+            if (state.activeCategory !== 'All') {
+                list = list.filter(p => p.category === state.activeCategory);
+            }
+
+            if (state.searchQuery.trim()) {
+                const q = state.searchQuery.toLowerCase();
+                list = list.filter(p =>
+                    (p.title || '').toLowerCase().includes(q) ||
+                    (p.body || '').toLowerCase().includes(q) ||
+                    (p.category || '').toLowerCase().includes(q) ||
+                    (p.authorName || '').toLowerCase().includes(q)
+                );
+            }
+
+            if (state.sortBy === 'hot') {
+                list.sort((a, b) => {
+                    const scoreA = (a.upvotes?.length || 0) - (a.downvotes?.length || 0);
+                    const scoreB = (b.upvotes?.length || 0) - (b.downvotes?.length || 0);
+                    if (scoreB !== scoreA) return scoreB - scoreA;
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+            } else {
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+
+            return list;
+        }
+
+        function renderFeed() {
+            const loading = document.getElementById('feedLoading');
+            const feed = document.getElementById('postsFeed');
+            const empty = document.getElementById('feedEmpty');
+
+            loading.classList.add('hidden');
+
+            // Update stats
+            document.getElementById('statPosts').textContent = state.posts.length;
+            const totalComments = state.posts.reduce((acc, p) => acc + (p.commentCount || 0), 0);
+            document.getElementById('statComments').textContent = totalComments;
+
+            const filtered = getFilteredPosts();
+            if (filtered.length === 0) {
+                feed.classList.add('hidden');
+                empty.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            empty.classList.add('hidden');
+            feed.classList.remove('hidden');
+
+            const uid = state.currentUser?.uid || null;
+
+            feed.innerHTML = filtered.map(post => {
+                const upvoted = uid && (post.upvotes || []).includes(uid);
+                const downvoted = uid && (post.downvotes || []).includes(uid);
+                const score = (post.upvotes?.length || 0) - (post.downvotes?.length || 0);
+                const badgeClass = CATEGORY_STYLES[post.category] || 'bg-slate-100 text-slate-700';
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 shadow-sm hover:shadow-md transition-all flex overflow-hidden animate-fade-in-up">
+                        <!-- Vote Column -->
+                        <div class="w-12 sm:w-14 bg-slate-50/80 border-r border-slate-100 flex flex-col items-center justify-start py-3.5 gap-1 shrink-0">
+                            <button
+                                onclick="event.stopPropagation(); window.app.handleVote('${post.id}', 'up')"
+                                class="p-1.5 rounded-lg transition-all ${upvoted ? 'text-indigo-600 bg-indigo-100' : 'text-slate-400 hover:text-indigo-600 hover:bg-indigo-50'}"
+                                title="Upvote"
+                            >
+                                <i data-lucide="arrow-big-up" class="w-5 h-5 ${upvoted ? 'fill-indigo-600' : ''}"></i>
+                            </button>
+                            <span class="text-xs font-extrabold ${upvoted ? 'text-indigo-600' : downvoted ? 'text-rose-600' : 'text-slate-700'}">
+                                ${score}
+                            </span>
+                            <button
+                                onclick="event.stopPropagation(); window.app.handleVote('${post.id}', 'down')"
+                                class="p-1.5 rounded-lg transition-all ${downvoted ? 'text-rose-600 bg-rose-100' : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'}"
+                                title="Downvote"
+                            >
+                                <i data-lucide="arrow-big-down" class="w-5 h-5 ${downvoted ? 'fill-rose-600' : ''}"></i>
+                            </button>
+                        </div>
+
+                        <!-- Post Content -->
+                        <div class="p-4 sm:p-5 flex-1 min-w-0 cursor-pointer" onclick="window.app.openPostDetail('${post.id}')">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${badgeClass}">
+                                    ${escapeHtml(post.category)}
+                                </span>
+                                <span class="font-semibold text-slate-700">u/${escapeHtml(post.authorName || 'Student')}</span>
+                                <span>•</span>
+                                <span>${formatTimeAgo(post.createdAt)}</span>
+                            </div>
+
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-1.5 hover:text-indigo-700 transition-colors">
+                                ${escapeHtml(post.title)}
+                            </h3>
+
+                            <p class="text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line">
+                                ${escapeHtml(post.body)}
+                            </p>
+
+                            <div class="flex items-center gap-4 mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-500">
+                                <div class="flex items-center gap-1.5 hover:text-indigo-600 transition-colors">
+                                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                                    <span>${post.commentCount || 0} ${post.commentCount === 1 ? 'Comment' : 'Comments'}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 hover:text-emerald-600 transition-colors">
+                                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    <span>Read Thread</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderPostDetail() {
+            const post = state.posts.find(p => p.id === state.activePostId);
+            if (!post) return;
+
+            const badge = document.getElementById('detailCategoryBadge');
+            badge.className = `px-2.5 py-0.5 rounded-full font-bold text-[11px] ${CATEGORY_STYLES[post.category] || 'bg-slate-100 text-slate-700'}`;
+            badge.textContent = post.category;
+
+            const uid = state.currentUser?.uid || null;
+            const upvoted = uid && (post.upvotes || []).includes(uid);
+            const downvoted = uid && (post.downvotes || []).includes(uid);
+            const score = (post.upvotes?.length || 0) - (post.downvotes?.length || 0);
+
+            document.getElementById('detailPostContent').innerHTML = `
+                <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                    <span class="font-bold text-slate-800">u/${escapeHtml(post.authorName || 'Student')}</span>
+                    <span>•</span>
+                    <span>${formatTimeAgo(post.createdAt)}</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight mb-3">
+                    ${escapeHtml(post.title)}
+                </h2>
+                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                    ${escapeHtml(post.body)}
+                </div>
+                <div class="flex items-center gap-3 mt-4">
+                    <div class="inline-flex items-center gap-1 bg-slate-100 rounded-full p-1">
+                        <button
+                            onclick="window.app.handleVote('${post.id}', 'up')"
+                            class="p-1.5 rounded-full transition-all ${upvoted ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-white'}"
+                        >
+                            <i data-lucide="arrow-big-up" class="w-4 h-4"></i>
+                        </button>
+                        <span class="text-xs font-extrabold px-1.5 text-slate-800">${score}</span>
+                        <button
+                            onclick="window.app.handleVote('${post.id}', 'down')"
+                            class="p-1.5 rounded-full transition-all ${downvoted ? 'bg-rose-600 text-white' : 'text-slate-600 hover:bg-white'}"
+                        >
+                            <i data-lucide="arrow-big-down" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function renderComments(comments) {
+            document.getElementById('detailCommentsHeader').innerHTML = `
+                <i data-lucide="message-circle" class="w-4 h-4 text-indigo-600"></i>
+                Comments (${comments.length})
+            `;
+
+            const list = document.getElementById('detailCommentsList');
+            if (comments.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">No comments yet. Be the first to reply!</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            list.innerHTML = comments.map(c => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mb-1.5">
+                        <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-[11px]">
+                            ${escapeHtml((c.authorName || 'U').charAt(0).toUpperCase())}
+                        </div>
+                        <span class="font-bold text-slate-800">${escapeHtml(c.authorName || 'Student')}</span>
+                        <span>•</span>
+                        <span>${formatTimeAgo(c.createdAt)}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line pl-8">${escapeHtml(c.body)}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- Firebase Seeding & Listeners ---
+        async function seedInitialPostsIfNeeded() {
+            if (!useFirebase) {
+                state.posts = SEED_POSTS.map(p => ({ ...p }));
+                renderFeed();
+                return;
+            }
+
+            try {
+                const postsCol = collection(db, 'artifacts', appId, 'public', 'data', 'posts');
+                const snap = await getDocs(postsCol);
+                if (snap.empty) {
+                    for (const seed of SEED_POSTS) {
+                        const { id, seedComments, ...postData } = seed;
+                        const docRef = await addDoc(postsCol, postData);
+                        if (seedComments && seedComments.length > 0) {
+                            const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'posts', docRef.id, 'comments');
+                            for (const c of seedComments) {
+                                await addDoc(commentsCol, c);
+                            }
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('Error seeding posts:', err);
+            }
+        }
+        // --- Firebase Listeners ---
+        function subscribeToPosts() {
+            if (!useFirebase) {
+                renderFeed();
+                return;
+            }
+
+            const postsCol = collection(db, 'artifacts', appId, 'public', 'data', 'posts');
+            onSnapshot(postsCol, (snapshot) => {
+                state.posts = snapshot.docs.map(d => ({
+                    id: d.id,
+                    ...d.data()
+                }));
+                renderFeed();
+                if (state.activePostId) {
+                    renderPostDetail();
+                }
+            }, (error) => {
+                console.error('Posts listener error:', error);
+                showToast('Could not load posts in real time.', 'error');
+            });
+        }
+
+        function subscribeToComments(postId) {
+            if (state.commentsUnsub) {
+                state.commentsUnsub();
+                state.commentsUnsub = null;
+            }
+
+            if (!useFirebase) {
+                const post = state.posts.find(p => p.id === postId);
+                state.activeComments = (post?.seedComments || []).sort((a, b) => a.createdAt - b.createdAt);
+                renderComments(state.activeComments);
+                return;
+            }
+
+            const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'posts', postId, 'comments');
+            state.commentsUnsub = onSnapshot(commentsCol, (snapshot) => {
+                state.activeComments = snapshot.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                renderComments(state.activeComments);
+            }, (error) => {
+                console.error('Comments listener error:', error);
+            });
+        }
+
+        // --- Public App Actions ---
+        window.app = {
+            setCategory(cat) {
+                state.activeCategory = cat;
+                renderCategoryPills();
+                renderFeed();
+            },
+
+            handleSearch(val) {
+                state.searchQuery = val;
+                const dInput = document.getElementById('searchInput');
+                const mInput = document.getElementById('mobileSearchInput');
+                if (dInput && dInput.value !== val) dInput.value = val;
+                if (mInput && mInput.value !== val) mInput.value = val;
+                renderFeed();
+            },
+
+            resetFilters() {
+                state.activeCategory = 'All';
+                this.handleSearch('');
+                renderCategoryPills();
+                renderFeed();
+            },
+
+            setSort(mode) {
+                state.sortBy = mode;
+                const hotBtn = document.getElementById('sortHotBtn');
+                const newBtn = document.getElementById('sortNewBtn');
+                if (mode === 'hot') {
+                    hotBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-50 text-indigo-700';
+                    newBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:bg-slate-50';
+                } else {
+                    newBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-50 text-indigo-700';
+                    hotBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:bg-slate-50';
+                }
+                renderFeed();
+            },
+
+            openAuthModal(mode = 'login') {
+                state.authMode = mode;
+                document.getElementById('authError').classList.add('hidden');
+                document.getElementById('authForm').reset();
+                const isSignup = mode === 'signup';
+                document.getElementById('authModalTitle').textContent = isSignup ? 'Create your ICOM account' : 'Log in to ICOM';
+                document.getElementById('authDisplayNameWrap').classList.toggle('hidden', !isSignup);
+                document.getElementById('authSubmitBtn').textContent = isSignup ? 'Sign Up' : 'Log In';
+                document.getElementById('authSwitchText').textContent = isSignup ? 'Already have an account?' : 'New to ICOM?';
+                document.getElementById('authSwitchBtn').textContent = isSignup ? 'Log in' : 'Create an account';
+                document.getElementById('authModal').classList.remove('hidden');
+                lucide.createIcons();
+            },
+
+            toggleAuthMode() {
+                this.openAuthModal(state.authMode === 'login' ? 'signup' : 'login');
+            },
+
+            closeModal(id) {
+                document.getElementById(id).classList.add('hidden');
+                if (id === 'postDetailModal') {
+                    state.activePostId = null;
+                    if (state.commentsUnsub) {
+                        state.commentsUnsub();
+                        state.commentsUnsub = null;
+                    }
+                }
+            },
+
+            async handleAuthSubmit(e) {
+                e.preventDefault();
+                const email = document.getElementById('authEmail').value.trim();
+                const password = document.getElementById('authPassword').value;
+                const displayName = document.getElementById('authDisplayName').value.trim();
+                const errEl = document.getElementById('authError');
+                errEl.classList.add('hidden');
+
+                // Moderate username on signup
+                if (state.authMode === 'signup' && displayName) {
+                    const mod = checkModeration(displayName);
+                    if (!mod.allowed) {
+                        errEl.textContent = 'Username violates community guidelines. Please choose a respectful name.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                }
+
+                if (!useFirebase) {
+                    // Fallback demo auth if Firebase config isn't present
+                    state.currentUser = {
+                        uid: 'demo-' + Date.now(),
+                        email,
+                        displayName: displayName || email.split('@')[0]
+                    };
+                    renderAuthArea();
+                    this.closeModal('authModal');
+                    showToast(`Welcome to ICOM, ${state.currentUser.displayName}!`, 'success');
+                    return;
+                }
+
+                try {
+                    const btn = document.getElementById('authSubmitBtn');
+                    btn.disabled = true;
+                    btn.textContent = 'Please wait...';
+
+                    if (state.authMode === 'signup') {
+                        const cred = await createUserWithEmailAndPassword(auth, email, password);
+                        const finalName = displayName || email.split('@')[0];
+                        await updateProfile(cred.user, { displayName: finalName });
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid), {
+                            displayName: finalName,
+                            email: cred.user.email,
+                            strikes: 0,
+                            muteUntil: 0,
+                            createdAt: Date.now()
+                        }, { merge: true });
+                        try {
+                            await sendEmailVerification(cred.user);
+                            showToast(`Письмо подтверждения отправлено на ${email}! Проверьте папку Спам.`, 'success');
+                        } catch (mailErr) {
+                            console.warn('Email verification send error:', mailErr);
+                            showToast(`Аккаунт создан, но письмо не удалось отправить: ${mailErr.message}`, 'warning');
+                        }
+                        state.currentUser = {
+                            uid: cred.user.uid,
+                            email: cred.user.email,
+                            displayName: finalName
+                        };
+                    } else {
+                        const cred = await signInWithEmailAndPassword(auth, email, password);
+                        state.currentUser = {
+                            uid: cred.user.uid,
+                            email: cred.user.email,
+                            displayName: cred.user.displayName || cred.user.email.split('@')[0]
+                        };
+                        showToast(`Welcome back, ${state.currentUser.displayName}!`, 'success');
+                    }
+
+                    await loadUserModeration(state.currentUser.uid);
+                    renderAuthArea();
+                    renderVerifyBanner();
+                    renderFeed();
+                    this.closeModal('authModal');
+                } catch (err) {
+                    let msg = 'Authentication failed. Please check your credentials.';
+                    if (err.code === 'auth/email-already-in-use') msg = 'This email is already registered. Try logging in.';
+                    if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') msg = 'Incorrect email or password.';
+                    if (err.code === 'auth/weak-password') msg = 'Password must be at least 6 characters long.';
+                    if (err.code === 'auth/invalid-email') msg = 'Please enter a valid email address.';
+                    errEl.textContent = msg;
+                    errEl.classList.remove('hidden');
+                } finally {
+                    const btn = document.getElementById('authSubmitBtn');
+                    btn.disabled = false;
+                    btn.textContent = state.authMode === 'signup' ? 'Sign Up' : 'Log In';
+                }
+            },
+
+            async resendVerification() {
+                if (!auth.currentUser) return;
+                try {
+                    await sendEmailVerification(auth.currentUser);
+                    showToast('Verification email resent! Please check your inbox and Spam folder.', 'success');
+                } catch (err) {
+                    console.error('Resend verification error:', err);
+                    showToast('Could not resend email right now. Please wait a minute and try again.', 'warning');
+                }
+            },
+
+            async refreshEmailStatus() {
+                if (!auth.currentUser) return;
+                try {
+                    await auth.currentUser.reload();
+                    if (auth.currentUser.emailVerified) {
+                        renderVerifyBanner();
+                        showToast('Email verified! Thank you.', 'success');
+                    } else {
+                        showToast('Email is not verified yet. Please click the link in your inbox.', 'info');
+                    }
+                } catch (err) {
+                    console.error('Reload error:', err);
+                }
+            },
+
+            async handleLogout() {
+                if (useFirebase) {
+                    await signOut(auth);
+                }
+                state.currentUser = null;
+                state.userModeration = { strikes: 0, mutedUntil: 0 };
+                renderAuthArea();
+                renderVerifyBanner();
+                renderBanBanner();
+                renderFeed();
+                showToast('You have logged out.', 'info');
+            },
+
+            openNewPostModal() {
+                if (!state.currentUser) {
+                    showToast('Please log in or sign up to create a post.', 'warning');
+                    this.openAuthModal('login');
+                    return;
+                }
+                if (isUserMuted()) {
+                    showToast('Your account is temporarily muted due to community rule violations.', 'error');
+                    return;
+                }
+                document.getElementById('postModWarning').classList.add('hidden');
+                document.getElementById('newPostForm').reset();
+                document.getElementById('newPostModal').classList.remove('hidden');
+                lucide.createIcons();
+            },
+
+            async handleCreatePost(e) {
+                e.preventDefault();
+                if (!state.currentUser) {
+                    this.openAuthModal('login');
+                    return;
+                }
+                if (isUserMuted()) {
+                    showToast('You are currently muted from posting.', 'error');
+                    return;
+                }
+
+                const category = document.getElementById('postCategory').value;
+                const title = document.getElementById('postTitle').value.trim();
+                const body = document.getElementById('postBody').value.trim();
+                const warnEl = document.getElementById('postModWarning');
+                warnEl.classList.add('hidden');
+
+                // Automated Profanity & Spam Check
+                const modCheck = checkModeration(`${title} ${body}`);
+                if (!modCheck.allowed) {
+                    await recordStrike();
+                    warnEl.innerHTML = `
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong>Submission Blocked by ICOM Auto-Moderation!</strong><br>
+                            ${escapeHtml(modCheck.reason)} You now have <strong>${state.userModeration.strikes}/3 strikes</strong>.
+                            ${isUserMuted() ? ' Your account has been temporarily muted.' : ''}
+                        </div>
+                    `;
+                    warnEl.classList.remove('hidden');
+                    lucide.createIcons();
+                    showToast('Post blocked: violates community guidelines.', 'error');
+                    return;
+                }
+
+                const newPost = {
+                    title,
+                    category,
+                    body,
+                    authorName: state.currentUser.displayName || state.currentUser.email.split('@')[0],
+                    authorId: state.currentUser.uid,
+                    authorEmail: state.currentUser.email,
+                    createdAt: Date.now(),
+                    upvotes: [state.currentUser.uid],
+                    downvotes: [],
+                    commentCount: 0
+                };
+
+                try {
+                    const btn = document.getElementById('submitPostBtn');
+                    btn.disabled = true;
+                    btn.textContent = 'Publishing...';
+
+                    if (useFirebase) {
+                        const postsCol = collection(db, 'artifacts', appId, 'public', 'data', 'posts');
+                        await addDoc(postsCol, newPost);
+                    } else {
+                        state.posts.unshift({ id: 'local-' + Date.now(), ...newPost, seedComments: [] });
+                        renderFeed();
+                    }
+
+                    this.closeModal('newPostModal');
+                    showToast('Post published to ICOM!', 'success');
+                } catch (err) {
+                    console.error('Create post error:', err);
+                    showToast('Failed to publish post. Please try again.', 'error');
+                } finally {
+                    const btn = document.getElementById('submitPostBtn');
+                    btn.disabled = false;
+                    btn.textContent = 'Publish Post';
+                }
+            },
+
+            async handleVote(postId, direction) {
+                if (!state.currentUser) {
+                    showToast('Please log in to vote on posts.', 'warning');
+                    this.openAuthModal('login');
+                    return;
+                }
+
+                const uid = state.currentUser.uid;
+                const post = state.posts.find(p => p.id === postId);
+                if (!post) return;
+
+                const hasUp = (post.upvotes || []).includes(uid);
+                const hasDown = (post.downvotes || []).includes(uid);
+
+                if (!useFirebase) {
+                    post.upvotes = (post.upvotes || []).filter(id => id !== uid);
+                    post.downvotes = (post.downvotes || []).filter(id => id !== uid);
+                    if (direction === 'up' && !hasUp) post.upvotes.push(uid);
+                    if (direction === 'down' && !hasDown) post.downvotes.push(uid);
+                    renderFeed();
+                    if (state.activePostId === postId) renderPostDetail();
+                    return;
+                }
+
+                try {
+                    const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'posts', postId);
+                    if (direction === 'up') {
+                        await updateDoc(postRef, {
+                            upvotes: hasUp ? arrayRemove(uid) : arrayUnion(uid),
+                            downvotes: arrayRemove(uid)
+                        });
+                    } else {
+                        await updateDoc(postRef, {
+                            downvotes: hasDown ? arrayRemove(uid) : arrayUnion(uid),
+                            upvotes: arrayRemove(uid)
+                        });
+                    }
+                } catch (err) {
+                    console.error('Vote error:', err);
+                }
+            },
+
+            openPostDetail(postId) {
+                state.activePostId = postId;
+                document.getElementById('commentModWarning').classList.add('hidden');
+                document.getElementById('commentInput').value = '';
+                renderPostDetail();
+                subscribeToComments(postId);
+                document.getElementById('postDetailModal').classList.remove('hidden');
+            },
+
+            async handleAddComment(e) {
+                e.preventDefault();
+                if (!state.currentUser) {
+                    showToast('Please log in or sign up to comment.', 'warning');
+                    this.openAuthModal('login');
+                    return;
+                }
+                if (isUserMuted()) {
+                    showToast('Your account is temporarily muted and cannot post comments.', 'error');
+                    return;
+                }
+
+                const input = document.getElementById('commentInput');
+                const body = input.value.trim();
+                if (!body) return;
+
+                const warnEl = document.getElementById('commentModWarning');
+                warnEl.classList.add('hidden');
+
+                // Automated Profanity & Spam Check
+                const modCheck = checkModeration(body);
+                if (!modCheck.allowed) {
+                    await recordStrike();
+                    warnEl.innerHTML = `
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong>Reply Blocked!</strong> ${escapeHtml(modCheck.reason)}
+                            Strike <strong>${state.userModeration.strikes}/3</strong> recorded.
+                        </div>
+                    `;
+                    warnEl.classList.remove('hidden');
+                    lucide.createIcons();
+                    showToast('Comment blocked by auto-moderation.', 'error');
+                    return;
+                }
+
+                const commentData = {
+                    authorName: state.currentUser.displayName || state.currentUser.email.split('@')[0],
+                    authorId: state.currentUser.uid,
+                    body,
+                    createdAt: Date.now()
+                };
+
+                try {
+                    const btn = document.getElementById('submitCommentBtn');
+                    btn.disabled = true;
+
+                    if (useFirebase) {
+                        const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'posts', state.activePostId, 'comments');
+                        await addDoc(commentsCol, commentData);
+                        const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'posts', state.activePostId);
+                        await updateDoc(postRef, { commentCount: increment(1) });
+                    } else {
+                        const post = state.posts.find(p => p.id === state.activePostId);
+                        if (post) {
+                            post.seedComments = post.seedComments || [];
+                            post.seedComments.push(commentData);
+                            post.commentCount = post.seedComments.length;
+                            renderComments(post.seedComments);
+                            renderFeed();
+                        }
+                    }
+
+                    input.value = '';
+                    showToast('Reply posted!', 'success');
+                } catch (err) {
+                    console.error('Comment error:', err);
+                    showToast('Could not post reply.', 'error');
+                } finally {
+                    document.getElementById('submitCommentBtn').disabled = false;
+                }
+            }
+        };
+
+        // --- App Bootstrap ---
+        async function initApp() {
+            renderCategoryPills();
+            renderAuthArea();
+            lucide.createIcons();
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user && !user.isAnonymous && user.email) {
+                    state.currentUser = {
+                        uid: user.uid,
+                        email: user.email,
+                        displayName: user.displayName || user.email.split('@')[0]
+                    };
+                    await loadUserModeration(user.uid);
+                } else {
+                    state.currentUser = null;
+                    state.userModeration = { strikes: 0, mutedUntil: 0 };
+                    renderBanBanner();
+                }
+                renderAuthArea();
+                renderVerifyBanner();
+                renderFeed();
+            });
+
+            subscribeToPosts();
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
