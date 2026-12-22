@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICOM · IELTS Community</title>
+<style>
+:root{--indigo:#4f46e5;--indigo-d:#4338ca;--emerald:#059669;--bg:#fff;--soft:#f3f4f6;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--soft);border-radius:999px;padding:7px 14px;font-weight:600}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--indigo);color:#fff}
+button.green{background:var(--emerald);color:#fff}
+button.link{background:none;color:var(--indigo);padding:4px}
+button.danger{color:var(--red)}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:#fff}
+textarea{resize:vertical;min-height:90px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar{padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.logo{font-weight:800;font-size:20px;color:var(--indigo)}
+.logo span{color:var(--emerald)}
+.search{flex:0 1 520px;min-width:140px;border-radius:999px;background:var(--soft);border-color:transparent}
+#userArea{display:flex;gap:8px;align-items:center}
+#userName{font-weight:600;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1080px;margin:0 auto}
+.side{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;align-self:start;position:sticky;top:53px}
+.side button{text-align:left;background:none;border-radius:8px;padding:9px 12px;font-weight:500;white-space:nowrap}
+.side button:hover{background:var(--soft)}
+.side button[aria-pressed="true"]{background:var(--soft);font-weight:700;color:var(--indigo)}
+main{padding:16px 24px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.head h1{margin:0;font-size:22px}
+.banner{border:1px solid var(--line);border-left:4px solid #d97706;border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner p{margin:0;flex:1;min-width:220px}
+.ban{border-left-color:var(--red);color:var(--red)}
+
+.post{padding:12px 8px;border-bottom:1px solid var(--line)}
+.post:hover{background:#fafafa}
+.post-main{cursor:pointer}
+.post h2{font-size:17px;margin:4px 0;overflow-wrap:anywhere}
+.preview{margin:0 0 8px;color:#374151;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{color:var(--text);font-weight:700}
+.row{display:flex;gap:8px}
+.row button{font-size:12px;padding:5px 12px}
+.vote[aria-pressed="true"]{background:var(--emerald);color:#fff}
+.empty{text-align:center;padding:64px 16px}
+.empty h2{margin:0 0 4px;font-size:18px}
+.empty p{color:var(--muted);margin:0 0 18px}
+
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,calc(100vw - 24px));box-shadow:0 20px 60px #0004;color:var(--text)}
+dialog::backdrop{background:#11182766}
+.dlg{padding:20px}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg-head h2{margin:0;font-size:18px}
+.actions{margin-top:16px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.form-error{background:#fef2f2;color:var(--red);border-radius:8px;padding:9px 12px;margin-top:12px}
+dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(680px,100vw);max-width:100vw;border-radius:0}
+.body-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.comment{border-left:2px solid var(--line);padding:2px 12px;margin:14px 0}
+.comment .body-text{margin:2px 0}
+
+#toasts{position:fixed;inset:auto 0 16px 0;margin:0 auto;border:0;background:none;padding:0;width:min(440px,calc(100vw - 24px));overflow:visible}
+.toast{background:#111827;color:#fff;border-radius:8px;padding:12px 16px;margin-top:8px}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--emerald)}
+
+@media (max-width:760px){
+  .layout{display:block}
+  .side{position:static;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}
+  main{padding:12px}
+  .search{order:3;flex:1 0 100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo">IC<span>OM</span></div>
+    <input id="search" class="search" type="search" placeholder="Search posts…" aria-label="Search posts">
+    <div id="userArea">
+      <button id="loginBtn">Log in</button>
+      <button id="signupBtn" class="primary">Sign up</button>
+      <span id="userName" hidden></span>
+      <button id="logoutBtn" hidden>Log out</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav id="tabs" class="side" aria-label="Sections"></nav>
+<main>
+  <div id="verifyBanner" class="banner warn" hidden>
+    <p>Please verify your email. We sent a link to <b id="verifyEmail"></b> (check Spam too).</p>
+    <button id="resendBtn">Resend verification email</button>
+    <button id="verifiedBtn" class="green">I've verified</button>
+  </div>
+  <div id="banBanner" class="banner ban" hidden><p></p></div>
+  <div class="head"><h1 id="heading">All</h1><button id="createBtn" class="primary">Create Post</button></div>
+  <section id="feed" aria-live="polite"><p class="meta">Loading posts…</p></section>
+</main>
+</div>
+
+<dialog id="authDlg">
+  <form id="authForm" class="dlg" novalidate>
+    <div class="dlg-head"><h2 id="authTitle"></h2><button type="button" data-close aria-label="Close">✕</button></div>
+    <div id="usernameRow">
+      <label for="username">Username</label>
+      <input id="username" maxlength="20" autocomplete="username" placeholder="3–20 letters, numbers or _">
+    </div>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email">
+    <label for="password">Password</label>
+    <input id="password" type="password" minlength="6">
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="button" class="link" id="switchAuth"></button>
+      <button type="button" class="link" id="forgotBtn">Forgot password?</button>
+      <button class="primary" id="authSubmit"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="postDlg">
+  <form id="postForm" class="dlg" novalidate>
+    <div class="dlg-head"><h2>Create a post</h2><button type="button" data-close aria-label="Close">✕</button></div>
+    <label for="pCategory">Category</label>
+    <select id="pCategory"></select>
+    <label for="pTitle">Title</label>
+    <input id="pTitle" maxlength="150">
+    <label for="pBody">Text</label>
+    <textarea id="pBody" rows="6" maxlength="5000"></textarea>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions"><span class="meta">Be kind. Don't share phone numbers. 3 strikes = mute.</span><button class="primary">Publish</button></div>
+  </form>
+</dialog>
+
+<dialog id="detailDlg" class="drawer">
+  <div class="dlg">
+    <div class="dlg-head"><div id="dTags" class="meta"></div><button type="button" data-close aria-label="Close">✕</button></div>
+    <h2 id="dTitle" class="body-text"></h2>
+    <div id="dMeta" class="meta"></div>
+    <p id="dBody" class="body-text"></p>
+    <div class="actions"><button id="dVote"></button><button id="dDelete" class="danger">Delete post</button></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <form id="commentForm" novalidate>
+      <textarea id="cText" maxlength="2000" aria-label="Your answer"></textarea>
+      <div class="form-error" role="alert" hidden></div>
+      <div class="actions"><span></span><button class="primary">Reply</button></div>
+    </form>
+    <div id="comments"></div>
+  </div>
+</dialog>
+
+<div id="toasts" popover="manual" aria-live="assertive"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+  sendEmailVerification, sendPasswordResetEmail, updateProfile }
+  from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit,
+  serverTimestamp, arrayUnion, arrayRemove, increment, writeBatch, runTransaction }
+  from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAjKA7GssXvKeID71G3cxtzr7G12lN7ckg",
+  authDomain: "icom-ed204.firebaseapp.com",
+  projectId: "icom-ed204",
+  storageBucket: "icom-ed204.firebasestorage.app",
+  messagingSenderId: "654601158510",
+  appId: "1:654601158510:web:befeac229751c031130b7f",
+  measurementId: "G-9DC44ZS997"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ROOT = ["artifacts", "icom-ed204", "public", "data"];
+const postsCol = collection(db, ...ROOT, "posts");
+const postRef = id => doc(db, ...ROOT, "posts", id);
+const commentsCol = id => collection(db, ...ROOT, "posts", id, "comments");
+const userRef = uid => doc(db, ...ROOT, "users", uid);
+
+const CATEGORIES = ["Listening", "Reading", "Writing", "Speaking", "Exam Tips", "Motivation", "Resources"];
+const BAN_MS = 15 * 60 * 1000;      // must match duration.value(15,'m') in Firestore Rules
+const REQUIRE_VERIFIED = false;     // true = only verified emails may post/comment/vote
+
+/* MODERATION-START */
+// Trusted sites for links. Add your own here.
+const ALLOWED_DOMAINS = ["ielts.org", "britishcouncil.org", "britishcouncil.kz", "idp.com", "cambridge.org",
+  "cambridgeenglish.org", "youtube.com", "youtu.be", "bbc.co.uk", "bbc.com", "ted.com", "wikipedia.org",
+  "docs.google.com", "drive.google.com", "oxfordlearnersdictionaries.com", "merriam-webster.com"];
+
+// Whole-word patterns (tested against one word at a time)
+const EN_WORDS = [
+  "f+u+c+k+[a-z]*", "f\\*+c?k+[a-z]*", "motherf[a-z]*", "s+h+i+t+(s|ty|head|hole)?", "bullshit[a-z]*",
+  "b+i+t+c+h+[a-z]*", "c+u+n+t+s?", "ass+(es)?", "(ass|arse)hole[a-z]*", "dumbass(es)?", "bastards?", "dick(s|head|heads)?",
+  "whores?", "sluts?", "piss(ed|ing)?", "idiot(s|ic)?", "morons?", "retard(s|ed)?", "kys",
+  "n+i+g+g+(a|er)s?", "fag(s|got|gots)?", "chinks?", "spics?", "kikes?", "trann(y|ies)",
+  "blyat[a-z]*", "suka", "pizd[a-z]*", "nah?ui", "xuy[a-z]*"
+];
+const RU_WORDS = [
+  "(на|по|за|о|ни|до|при|вы|у|от)?ху(й|я|е|и)[а-я]*", "[а-я]*пизд[а-я]*",
+  "(за|вы|на|от|отъ|по|у|объ|разъ|раз|въ|про|до|подъ|пере|съ|долбо|мудо)?еб(а|у|ы|и|л|н)[а-я]*", "долбоеб[а-я]*",
+  "бля(д[а-я]*|т[а-я]*)?", "муд(ак|ач|ил|озв)[а-я]*", "(сука|суки|суку|сукой|суке|сучка|сучки|сучара)", "сукин[а-я]*",
+  "пид[оа]р[а-я]*", "педик[а-я]*", "г[ао]ндон[а-я]*", "залуп[а-я]*", "шлюх[а-я]*", "мраз(ь|и|ью|ота)",
+  "дебил[а-я]*", "идиот[а-я]*", "придур(ок|ки|ка|кам|ков)", "тупиц(а|ы|у)", "урод(ы|а|у|ом|ов|ина)?",
+  "чмо(шник[а-я]*)?", "лох(и|у|ом|ушка)?", "твар(ь|и|ью)", "даун(ы|ов)?",
+  "хач(и|ей|ам)?", "чурк(а|и|у|ам)", "жид(ы|ов|ам)?"
+];
+const PHRASES = [/\byou(\s+are|'re|\s+r)\s+(so\s+)?(stupid|dumb|useless|ugly)\b/, /\bshut\s+up\b/, /\bkill\s+yourself\b/,
+  /(^|\s)ты\s+(такой\s+|такая\s+)?(туп(ой|ая)|никчемн(ый|ая))/, /(^|\s)(заткнись|заткнитесь)/];
+const SPAM = [/\b(bit\.ly|tinyurl\.com|t\.me|wa\.me|goo\.su|clck\.ru|cutt\.ly)\b/,
+  /\b(buy|sell|get)\s+(an?\s+)?(real\s+|original\s+)?ielts\s+(certificates?|results?)/,
+  /ielts\s+(certificate\s+)?without\s+(the\s+)?(exam|test)/,
+  /(куп(ить|и|лю)|прод(ам|аем|ажа))\s+(сертификат|результат)[а-я]*\s+ielts/, /ielts\s+без\s+(экзамена|сдачи)/,
+  /\b(1xbet|viagra|free\s+crypto|crypto\s+giveaway|online\s+casino\s+bonus)\b/, /(.)\1{19,}/];
+
+const wordRe = new RegExp("^(?:" + [...EN_WORDS, ...RU_WORDS].join("|") + ")$");
+const toCyr = { a:"а", b:"в", c:"с", e:"е", h:"н", k:"к", m:"м", o:"о", p:"р", t:"т", x:"х", y:"у", u:"и" };
+const toLat = { "а":"a", "с":"c", "е":"e", "о":"o", "р":"p", "х":"x", "у":"y", "к":"k", "м":"m", "т":"t", "і":"i" };
+const leet = { "0":"o", "1":"i", "3":"e", "4":"a", "5":"s", "@":"a", "$":"s" };
+
+function normalize(text) {
+  return String(text).normalize("NFKC").toLowerCase().replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, "").replace(/ё/g, "е");
+}
+
+function words(text) {
+  const raw = text.match(/[a-zа-яіъ0-9@$*!]+/g) || [];
+  const out = [];
+  let singles = "";
+  for (let w of raw) {
+    w = w.replace(/^[!*]+|[!*]+$/g, "");
+    if (!w) continue;
+    if (w.length === 1) { singles += w; continue; }   // "f u c k"
+    if (singles.length > 2) out.push(singles);
+    singles = "";
+    out.push(w);
+  }
+  if (singles.length > 2) out.push(singles);
+  return out;
+}
+
+function variants(w) {
+  const set = new Set([w]);
+  if (/[a-zа-я]/.test(w)) set.add(w.replace(/!/g, "i").replace(/[013450@$]/g, c => leet[c]));
+  for (const v of [...set]) {
+    if (/[а-я]/.test(v)) set.add(v.replace(/[a-z]/g, c => toCyr[c] || c));
+    if (/[a-z]/.test(v)) set.add(v.replace(/[а-я]/g, c => toLat[c] || c));
+  }
+  for (const v of [...set]) set.add(v.replace(/(.)\1{2,}/g, "$1"));
+  return [...set];
+}
+
+function blockedLinks(text) {
+  const re = /(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|ru|kz|io|xyz|top|click|info|biz|site|online|shop|uk|ly|gg)\b[^\s<>"']*/g;
+  return (text.match(re) || []).filter(link => {
+    try {
+      const host = new URL(link.startsWith("http") ? link : "https://" + link).hostname;
+      return !ALLOWED_DOMAINS.some(d => host === d || host.endsWith("." + d));
+    } catch { return true; }
+  });
+}
+
+// Returns null (ok) or { reason, strike }
+function moderate(text) {
+  const t = normalize(text);
+  if (SPAM.some(re => re.test(t))) return { reason: "spam is not allowed", strike: true };
+  // Links are checked separately so words inside URLs are not treated as insults
+  const noLinks = t.replace(/(https?:\/\/|www\.)\S+/g, " ");
+  if (PHRASES.some(re => re.test(noLinks)) || words(noLinks).some(w => variants(w).some(v => wordRe.test(v))))
+    return { reason: "offensive language is not allowed", strike: true };
+  if (/\+\d[\d ()-]{8,}\d|\b8[ (-]*7\d{2}[ )-]*\d{3}[ -]*\d{2}[ -]*\d{2}\b/.test(t))
+    return { reason: "please don't share phone numbers", strike: false };
+  if (blockedLinks(t).length) return { reason: "this link is not on the trusted list", strike: false };
+  return null;
+}
+
+function usernameProblem(name) {
+  if (!/^[A-Za-z0-9_А-Яа-яЁё]{3,20}$/.test(name)) return "Username: 3–20 letters, numbers or _.";
+  const n = normalize(name);
+  const strong = /(fuck|shit|bitch|cunt|nigg|fagg|whore|хуй|хуе|пизд|бляд|ебан|пидор|пидар)/;
+  if (moderate(n.replace(/_/g, " ")) || variants(n.replace(/_/g, "")).some(v => strong.test(v) || wordRe.test(v)))
+    return "This username is not allowed. Please choose another.";
+  if (/^(admin|administrator|moderator|icom)/.test(n)) return "This username is reserved.";
+  return null;
+}
+/* MODERATION-END */
+
+/* ---------- state & helpers ---------- */
+const state = { user: null, profile: null, posts: [], category: "All", search: "",
+  openId: null, mode: "login", signingUp: false };
+let unsubProfile = null, unsubComments = null, banTimer = null;
+const $ = id => document.getElementById(id);
+
+function h(tag, props = {}, ...children) {   // text is always inserted safely (no innerHTML)
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children.filter(c => c !== null && c !== undefined));
+  return el;
+}
+
+function toast(msg, type = "") {
+  const box = $("toasts");
+  const el = h("div", { className: "toast " + type, textContent: msg });
+  box.append(el);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  if (box.showPopover) { if (box.matches(":popover-open")) box.hidePopover(); box.showPopover(); } // stay above dialogs
+  setTimeout(() => { el.remove(); if (!box.children.length && box.matches?.(":popover-open")) box.hidePopover(); }, 6000);
+}
+
+function formError(form, msg) {
+  const el = form.querySelector(".form-error");
+  el.textContent = msg || "";
+  el.hidden = !msg;
+}
+
+function friendly(e) {
+  const map = {
+    "auth/email-already-in-use": "This email is already registered. Try logging in.",
+    "auth/invalid-email": "Please enter a valid email.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/invalid-credential": "Wrong email or password.",
+    "auth/too-many-requests": "Too many attempts. Please wait a few minutes.",
+    "auth/operation-not-allowed": "Email/password sign-in is not enabled in Firebase.",
+    "auth/network-request-failed": "Network error. Check your connection.",
+    "permission-denied": "Permission denied. Check your Firestore Rules (or you are muted)."
+  };
+  console.error(e);
+  return map[e.code] || "Something went wrong. Please try again.";
+}
+
+const millis = ts => ts?.toMillis?.() ?? Date.now();
+function ago(ts) {
+  const s = Math.max(0, (Date.now() - millis(ts)) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  return Math.floor(s / 86400) + "d ago";
+}
+const plural = n => `${n || 0} ${n === 1 ? "comment" : "comments"}`;
+const votes = p => p.upvotedBy?.length || 0;
+const banLeft = () => state.profile?.bannedAt ? millis(state.profile.bannedAt) + BAN_MS - Date.now() : 0;
+
+// Returns true if the current user may perform the action
+function allowed(writingText) {
+  if (!state.user) { openAuth("login"); toast("Please log in first."); return false; }
+  if (REQUIRE_VERIFIED && !state.user.emailVerified) { toast("Please verify your email first.", "error"); return false; }
+  if (writingText && !state.profile) { toast("Your profile is still loading. Try again in a moment.", "error"); return false; }
+  if (writingText && banLeft() > 0) { toast(`You are muted for ${Math.ceil(banLeft() / 60000)} more min.`, "error"); return false; }
+  return true;
+}
+
+async function addStrike() {
+  return runTransaction(db, async tx => {
+    const ref = userRef(state.user.uid);
+    const snap = await tx.get(ref);
+    const strikes = (snap.data().strikes || 0) + 1;
+    tx.update(ref, strikes % 3 === 0 ? { strikes, bannedAt: serverTimestamp() } : { strikes });
+    return strikes;
+  });
+}
+
+// Checks text; on violation blocks it, records a strike and returns false
+async function passes(form, ...texts) {
+  const bad = texts.map(moderate).filter(Boolean);
+  const hit = bad.find(b => b.strike) || bad[0];
+  if (!hit) return true;
+  let msg = `Blocked: ${hit.reason}.`;
+  if (hit.strike) {
+    try {
+      const n = await addStrike();
+      msg += n % 3 === 0 ? " That was strike 3: you are muted for 15 minutes." : ` Strike ${n % 3} of 3.`;
+    } catch (e) { console.error(e); }
+  }
+  formError(form, msg);
+  toast(msg, "error");
+  return false;
+}
+
+/* ---------- rendering ---------- */
+function renderTabs() {
+  $("tabs").replaceChildren(...["All", ...CATEGORIES].map(c => {
+    const b = h("button", { textContent: c, onclick: () => { state.category = c; $("heading").textContent = c; renderTabs(); renderFeed(); } });
+    b.setAttribute("aria-pressed", String(state.category === c));
+    return b;
+  }));
+}
+
+function voteButton(p, el = h("button")) {
+  const mine = !!state.user && !!p.upvotedBy?.includes(state.user.uid);
+  el.className = "vote";
+  el.setAttribute("aria-pressed", String(mine));
+  el.setAttribute("aria-label", mine ? "Remove upvote" : "Upvote");
+  el.textContent = `▲ ${votes(p)}`;
+  el.onclick = () => toggleVote(p.id);
+  return el;
+}
+
+function renderFeed() {
+  const q = state.search.trim().toLowerCase();
+  const list = state.posts
+    .filter(p => state.category === "All" || p.category === state.category)
+    .filter(p => !q || `${p.title} ${p.body} ${p.authorName}`.toLowerCase().includes(q))
+    .sort((a, b) => millis(b.createdAt) - millis(a.createdAt));
+
+  if (!list.length) {
+    $("feed").replaceChildren(h("div", { className: "empty" },
+      h("h2", { textContent: q ? "Nothing found" : "No posts here yet" }),
+      h("p", { textContent: q ? "Try another word or category." : "Be the first to start the conversation." }),
+      h("button", { className: "primary", textContent: "Create Post", onclick: () => openCompose() })));
+    return;
+  }
+  $("feed").replaceChildren(...list.map(p => {
+    const main = h("div", { className: "post-main", tabIndex: 0, onclick: () => openDetail(p.id),
+        onkeydown: e => { if (e.key === "Enter") openDetail(p.id); } },
+      h("div", { className: "meta" }, h("span", { className: "tag", textContent: p.category }),
+        h("span", { textContent: `${p.authorName} · ${ago(p.createdAt)}` })),
+      h("h2", { textContent: p.title }),
+      h("p", { className: "preview", textContent: p.body }));
+    const comments = h("button", { textContent: plural(p.commentCount), onclick: () => openDetail(p.id) });
+    return h("article", { className: "post" }, main, h("div", { className: "row" }, voteButton(p), comments));
+  }));
+}
+
+function renderDetail() {
+  if (!state.openId) return;
+  const p = state.posts.find(x => x.id === state.openId);
+  if (!p) { $("detailDlg").close(); return; }
+  $("dTags").replaceChildren(h("span", { className: "tag", textContent: p.category }));
+  $("dTitle").textContent = p.title;
+  $("dBody").textContent = p.body;
+  $("dMeta").textContent = `${p.authorName} · ${ago(p.createdAt)} · ${plural(p.commentCount)}`;
+  voteButton(p, $("dVote"));
+  $("dDelete").hidden = state.user?.uid !== p.authorId;
+}
+
+function renderUser() {
+  const u = state.user;
+  $("loginBtn").hidden = $("signupBtn").hidden = !!u;
+  $("userName").hidden = $("logoutBtn").hidden = !u;
+  $("userName").textContent = state.profile?.username || u?.displayName || "";
+  $("verifyBanner").hidden = !u || u.emailVerified;
+  $("verifyEmail").textContent = u?.email || "";
+  $("cText").placeholder = u ? "Help out: share your answer or advice…" : "Log in to reply…";
+  renderBan();
+  renderFeed();
+  renderDetail();
+}
+
+function renderBan() {
+  clearTimeout(banTimer);
+  const left = state.user ? banLeft() : 0;
+  $("banBanner").hidden = left <= 0;
+  if (left > 0) {
+    const m = Math.floor(left / 60000), s = String(Math.floor(left / 1000) % 60).padStart(2, "0");
+    $("banBanner").firstElementChild.textContent = `You are muted after 3 strikes. You can post and comment again in ${m}:${s}.`;
+    banTimer = setTimeout(renderBan, 1000);
+  }
+}
+
+/* ---------- data ---------- */
+onSnapshot(query(postsCol, orderBy("createdAt", "desc"), limit(200)), snap => {
+  state.posts = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+  renderFeed();
+  renderDetail();
+}, e => {
+  console.error(e);
+  $("feed").replaceChildren(h("div", { className: "banner ban" },
+    h("p", { textContent: "Could not load posts. Check that Firestore is created and the Rules are published." })));
+});
+
+async function toggleVote(id) {
+  if (!allowed(false)) return;
+  const p = state.posts.find(x => x.id === id);
+  const uid = state.user.uid;
+  try { await updateDoc(postRef(id), { upvotedBy: p.upvotedBy?.includes(uid) ? arrayRemove(uid) : arrayUnion(uid) }); }
+  catch (e) { toast(friendly(e), "error"); }
+}
+
+function openDetail(id) {
+  state.openId = id;
+  $("cText").value = "";
+  formError($("commentForm"));
+  $("comments").replaceChildren(h("p", { className: "meta", textContent: "Loading comments…" }));
+  renderDetail();
+  $("detailDlg").showModal();
+  unsubComments?.();
+  unsubComments = onSnapshot(query(commentsCol(id), orderBy("createdAt", "asc")), snap => {
+    const items = snap.docs.map(d => {
+      const c = d.data({ serverTimestamps: "estimate" });
+      return h("div", { className: "comment" },
+        h("div", { className: "meta", textContent: `${c.authorName} · ${ago(c.createdAt)}` }),
+        h("p", { className: "body-text", textContent: c.text }));
+    });
+    $("comments").replaceChildren(...(items.length ? items
+      : [h("p", { className: "meta", textContent: "No replies yet. Be the first to help!" })]));
+  }, e => toast(friendly(e), "error"));
+}
+$("detailDlg").addEventListener("close", () => { unsubComments?.(); unsubComments = null; state.openId = null; });
+
+$("commentForm").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector("button"), text = $("cText").value.trim(), postId = state.openId;
+  formError(form);
+  if (!allowed(true) || !text) return;
+  btn.disabled = true;
+  try {
+    if (!await passes(form, text)) return;
+    const ref = doc(commentsCol(postId));
+    const batch = writeBatch(db);
+    batch.set(ref, { text, authorId: state.user.uid, authorName: state.profile.username, createdAt: serverTimestamp() });
+    batch.update(postRef(postId), { commentCount: increment(1), lastCommentId: ref.id });
+    await batch.commit();
+    $("cText").value = "";
+  } catch (err) { formError(form, friendly(err)); }
+  finally { btn.disabled = false; }
+};
+
+function openCompose() {
+  if (!allowed(true)) return;
+  formError($("postForm"));
+  if (state.category !== "All") $("pCategory").value = state.category;
+  $("postDlg").showModal();
+}
+
+$("postForm").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector(".primary");
+  const title = $("pTitle").value.trim(), body = $("pBody").value.trim(), category = $("pCategory").value;
+  formError(form);
+  if (!allowed(true)) return;
+  if (!title || !body) return formError(form, "Please add a title and some text.");
+  btn.disabled = true;
+  try {
+    if (!await passes(form, title, body)) return;
+    await addDoc(postsCol, { title, body, category, type: "tip", band: "", solved: false, authorId: state.user.uid, authorName: state.profile.username,
+      createdAt: serverTimestamp(), upvotedBy: [], commentCount: 0 });
+    form.reset();
+    $("postDlg").close();
+    toast("Post published!", "success");
+  } catch (err) { formError(form, friendly(err)); }
+  finally { btn.disabled = false; }
+};
+
+$("dDelete").onclick = async () => {
+  if (!confirm("Delete this post?")) return;
+  const id = state.openId;
+  try { await deleteDoc(postRef(id)); toast("Post deleted."); }
+  catch (e) { toast(friendly(e), "error"); }
+};
+
+/* ---------- auth ---------- */
+function openAuth(mode) {
+  state.mode = mode;
+  const signup = mode === "signup";
+  $("authTitle").textContent = signup ? "Join ICOM" : "Welcome back";
+  $("authSubmit").textContent = signup ? "Sign up" : "Log in";
+  $("switchAuth").textContent = signup ? "I have an account" : "Create an account";
+  $("usernameRow").hidden = !signup;
+  $("forgotBtn").hidden = signup;
+  $("password").autocomplete = signup ? "new-password" : "current-password";
+  formError($("authForm"));
+  if (!$("authDlg").open) $("authDlg").showModal();
+}
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, btn = $("authSubmit");
+  const email = $("email").value.trim(), password = $("password").value, username = $("username").value.trim();
+  formError(form);
+  if (!email || !password) return formError(form, "Enter your email and password.");
+  if (state.mode === "signup") {
+    const problem = usernameProblem(username);
+    if (problem) { toast(problem, "error"); return formError(form, problem); }
+  }
+  btn.disabled = true;
+  try {
+    if (state.mode === "signup") {
+      state.signingUp = true;
+      const { user } = await createUserWithEmailAndPassword(auth, email, password);
+      try { await sendEmailVerification(user); toast("Verification email sent. Check your inbox.", "success"); }
+      catch (err) { toast("Account created, but the email was not sent. Use Resend.", "error"); console.error(err); }
+      await updateProfile(user, { displayName: username });
+      state.signingUp = false;
+      await handleUser(user);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    form.reset();
+    $("authDlg").close();
+  } catch (err) { formError(form, friendly(err)); }
+  finally {
+    btn.disabled = false;
+    if (state.signingUp) { state.signingUp = false; handleUser(auth.currentUser); }
+  }
+};
+
+async function handleUser(user) {
+  unsubProfile?.(); unsubProfile = null;
+  state.user = user;
+  state.profile = null;
+  renderUser();
+  if (!user) return;
+  try {
+    const ref = userRef(user.uid);
+    if (!(await getDoc(ref)).exists()) {
+      let username = user.displayName || "";
+      if (usernameProblem(username)) username = "student_" + user.uid.slice(0, 6);
+      await setDoc(ref, { username, strikes: 0, createdAt: serverTimestamp() });
+    }
+    if (auth.currentUser?.uid !== user.uid) return;
+    unsubProfile?.();
+    unsubProfile = onSnapshot(ref, snap => {
+      state.profile = snap.data({ serverTimestamps: "estimate" }) || null;
+      renderUser();
+    });
+  } catch (e) { toast(friendly(e), "error"); }
+}
+onAuthStateChanged(auth, user => { if (!state.signingUp) handleUser(user); });
+
+$("resendBtn").onclick = async () => {
+  const btn = $("resendBtn");
+  btn.disabled = true;
+  try { await sendEmailVerification(auth.currentUser); toast("Verification email sent.", "success"); }
+  catch (e) { toast(friendly(e), "error"); }
+  setTimeout(() => btn.disabled = false, 60000);
+};
+
+$("verifiedBtn").onclick = async () => {
+  try {
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true);   // refresh so Rules see email_verified
+    state.user = auth.currentUser;
+    renderUser();
+    toast(state.user.emailVerified ? "Email verified. Welcome!" : "Not verified yet. Open the link in the email first.",
+      state.user.emailVerified ? "success" : "error");
+  } catch (e) { toast(friendly(e), "error"); }
+};
+
+$("forgotBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return formError($("authForm"), "Type your email above first.");
+  try { await sendPasswordResetEmail(auth, email); toast("If this email is registered, a reset link is on its way.", "success"); }
+  catch (e) { formError($("authForm"), friendly(e)); }
+};
+
+/* ---------- UI wiring ---------- */
+$("loginBtn").onclick = () => openAuth("login");
+$("signupBtn").onclick = () => openAuth("signup");
+$("switchAuth").onclick = () => openAuth(state.mode === "login" ? "signup" : "login");
+$("logoutBtn").onclick = () => signOut(auth);
+$("createBtn").onclick = () => openCompose();
+$("search").oninput = e => { state.search = e.target.value; renderFeed(); };
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$("pCategory").append(...CATEGORIES.map(c => h("option", { textContent: c })));
+renderTabs();
+</script>
+</body>
+</html>
